@@ -147,6 +147,58 @@ public class Hotel {
 
     // RF3. Reportar dano - boton "Reportar dano"
     public String reportarDano(String numero) {
-        return "reportarDano: sin implementar";
+        if (numero.isEmpty()) {
+            return "ERROR: El numero de habitacion es obligatorio";
+        }
+
+        Habitacion danada = buscarHabitacion(numero); // buscar habitacion dañada
+        if (danada == null) {
+            return "ERROR: La habitacion no existe";
+        }
+        if (danada.getEstado().equalsIgnoreCase("MANTENIMIENTO")) {
+            return "ERROR: La habitacion ya esta en mantenimiento";
+        }
+
+        boolean estabaOcupada = danada.getEstado().equalsIgnoreCase("OCUPADA");
+        danada.setEstado("MANTENIMIENTO");
+
+        if (!estabaOcupada) {
+            return "Habitacion " + numero + " paso a MANTENIMIENTO.";
+        }
+
+        Reserva reservaAfectada = buscarReservaDeHabitacion(numero);
+        if (reservaAfectada == null) {
+            return "Habitacion " + numero + " paso a MANTENIMIENTO.";
+        }
+
+        String[] categorias = {"SENCILLA", "DOBLE", "SUITE"}; // creo un arreglo para buscar la categoria
+        int indiceInicio = 0;
+        for (int i = 0; i < categorias.length; i++) {
+            if (categorias[i].equalsIgnoreCase(danada.getTipo())) {
+                indiceInicio = i; // guardo la posicion de la categoria
+                break;
+            }
+        }
+        Habitacion reemplazo = null;
+        for (int i = indiceInicio; i < categorias.length; i++) {
+            reemplazo = buscarMasBarataDisponible(categorias[i], reservaAfectada.getPersonas());
+            if (reemplazo != null) {
+                break;
+            }
+        }
+
+        if (reemplazo != null) {
+            reservaAfectada.setHabitacion(reemplazo);
+            reservaAfectada.setEstado("REASIGNADA");
+            reemplazo.setEstado("OCUPADA");
+            return "Habitacion " + numero + " en MANTENIMIENTO. Reserva #" + reservaAfectada.getConsecutivo()
+                    + " reasignada a habitacion " + reemplazo.getNumero() + " (" + reemplazo.getTipo()
+                    + "). Total mantenido: $" + reservaAfectada.getTotal();
+        } else {
+            reservaAfectada.setEstado("CANCELADA");
+            return "Habitacion " + numero + " en MANTENIMIENTO. No hay reemplazo disponible; reserva #"
+                    + reservaAfectada.getConsecutivo() + " CANCELADA. Valor a devolver: $" + reservaAfectada.getTotal();
+        }
     }
+
 }
