@@ -1,0 +1,126 @@
+package modelo;
+
+import java.util.ArrayList;
+
+/**
+ * Clase contenedora del sistema: implemente aqui la logica. Use ArrayList para
+ * guardar los objetos. Cree en el paquete modelo las demas clases que necesite.
+ * NO cambie el nombre ni los parametros de estos metodos: el controlador los
+ * usa tal cual.
+ */
+public class Hotel {
+
+    private ArrayList<Habitacion> habitaciones;
+    private ArrayList<Reserva> reservas;
+    private int contadorReservas;
+
+    public Hotel() {
+        habitaciones = new ArrayList<>();
+        reservas = new ArrayList<>();
+        contadorReservas = 1;
+    }
+
+    private Habitacion buscarHabitacion(String numero) {
+        for (Habitacion h : habitaciones) {
+            if (h.getNumero().equalsIgnoreCase(numero)) {
+                return h;
+            }
+        }
+        return null;
+    }
+
+    private boolean tieneReservaVigente(String documento) {
+        for (Reserva r : reservas) {
+            if (r.getDocumento().equalsIgnoreCase(documento)
+                    && (r.getEstado().equalsIgnoreCase("ACTIVA") || r.getEstado().equalsIgnoreCase("REASIGNADA"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Reserva buscarReservaDeHabitacion(String numeroHabitacion) {
+        for (Reserva r : reservas) {
+            if (r.getHabitacion().getNumero().equalsIgnoreCase(numeroHabitacion)
+                    && (r.getEstado().equalsIgnoreCase("ACTIVA") || r.getEstado().equalsIgnoreCase("REASIGNADA"))) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private Habitacion buscarMasBarataDisponible(String tipo, int personas) {
+        Habitacion elegida = null;
+        for (Habitacion h : habitaciones) {
+            if (h.getEstado().equalsIgnoreCase("DISPONIBLE")
+                    && h.getTipo().equalsIgnoreCase(tipo)
+                    && h.getCapacidad() >= personas) {
+                if (elegida == null || h.getPrecio() < elegida.getPrecio()) {
+                    elegida = h;
+                }
+            }
+        }
+        return elegida;
+    }
+
+    // RF1. Habitaciones - boton "Registrar habitacion"
+    public String registrarHabitacion(String numero, String tipo, int capacidad, double precioNoche) {
+
+        if (numero.isEmpty() || tipo.isEmpty()) {
+            return "ERROR: El numero y el tipo son obligatorios";
+        }
+        if (buscarHabitacion(numero) != null) {
+            return "ERROR: El numero de habitacion ya existe";
+        }
+        if (!tipo.equalsIgnoreCase("SENCILLA") && !tipo.equalsIgnoreCase("DOBLE") && !tipo.equalsIgnoreCase("SUITE")) {
+            return "ERROR: Tipo de habitacion no valido";
+        }
+        if (capacidad < 1 || capacidad > 6) {
+            return "ERROR: La capacidad debe estar entre 1 y 6 personas";
+        }
+        if (precioNoche <= 0) {
+            return "ERROR: El precio debe ser mayor que cero";
+        }
+
+        Habitacion nueva = new Habitacion(numero, tipo.toUpperCase(), capacidad, precioNoche);
+        habitaciones.add(nueva);
+        return "Habitacion " + numero + " registrada exitosamente";
+
+    }
+
+    // RF1. Habitaciones - boton "Ver estado"
+    public String verEstado() {
+
+        if (habitaciones.isEmpty() && reservas.isEmpty()) {
+            return "ERROR: No hay habitaciones ni reservas registradas";
+        }
+
+        String salida = "--- HABITACIONES ---\n";
+        for (Habitacion h : habitaciones) {
+            salida += "Hab. " + h.getNumero() + " (" + h.getTipo() + ", cap: " + h.getCapacidad()
+                    + ", $" + h.getPrecio() + "/noche) - " + h.getEstado() + "\n";
+        }
+
+        salida += "--- RESERVAS ---\n";
+        if (reservas.isEmpty()) {
+            salida += "No hay reservas registradas";
+        } else {
+            for (Reserva r : reservas) {
+                salida += "Reserva #" + r.getConsecutivo() + " - " + r.getNombre() + " (" + r.getDocumento() + ") | "
+                        + "Hab: " + r.getHabitacion().getNumero() + " | " + r.getPersonas() + " pers, "
+                        + r.getNoches() + " noches | Total: $" + r.getTotal() + " | Estado: " + r.getEstado() + "\n";
+            }
+        }
+        return salida;
+    }
+
+    // RF2. Reservar - boton "Reservar"
+    public String reservar(String documento, String nombre, int personas, int noches, String tipo) {
+        return "reservar: sin implementar";
+    }
+
+    // RF3. Reportar dano - boton "Reportar dano"
+    public String reportarDano(String numero) {
+        return "reportarDano: sin implementar";
+    }
+}
