@@ -116,7 +116,33 @@ public class Hotel {
 
     // RF2. Reservar - boton "Reservar"
     public String reservar(String documento, String nombre, int personas, int noches, String tipo) {
-        return "reservar: sin implementar";
+        if (documento.isEmpty() || nombre.isEmpty() || tipo.isEmpty()) {
+            return "ERROR: Documento, nombre y tipo son obligatorios";
+        }
+        if (personas < 1) {
+            return "ERROR: Debe haber al menos 1 persona";
+        }
+        if (noches < 1 || noches > 30) {
+            return "ERROR: Las noches deben estar entre 1 y 30";
+        }
+        if (!tipo.equalsIgnoreCase("SENCILLA") && !tipo.equalsIgnoreCase("DOBLE") && !tipo.equalsIgnoreCase("SUITE")) {
+            return "ERROR: Tipo de habitacion no valido";
+        }
+        if (tieneReservaVigente(documento)) {
+            return "ERROR: El huesped ya tiene una reserva vigente";
+        }
+
+        Habitacion asignada = buscarMasBarataDisponible(tipo, personas);
+        if (asignada == null) {
+            return "ERROR: No hay habitaciones disponibles del tipo " + tipo + " con capacidad suficiente";
+        }
+
+        Reserva nueva = new Reserva(contadorReservas++, documento, nombre, personas, noches, asignada);
+        reservas.add(nueva);
+        asignada.setEstado("OCUPADA");
+
+        return "Reserva #" + nueva.getConsecutivo() + " creada para " + nombre
+                + " en habitacion " + asignada.getNumero() + ". Total: $" + nueva.getTotal();
     }
 
     // RF3. Reportar dano - boton "Reportar dano"
